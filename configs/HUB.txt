@@ -1,0 +1,32 @@
+enable
+configure terminal
+hostname HUB
+interface GigabitEthernet1
+ ip address 10.24.15.1 255.255.255.252
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 10.24.15.2
+crypto isakmp policy 10
+ encr aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+ lifetime 86400
+crypto isakmp key Edwin2024 address 10.24.15.6
+crypto isakmp key Edwin2024 address 10.24.15.10
+crypto ipsec transform-set TS-2415 esp-aes 256 esp-sha256-hmac
+ mode transport
+crypto ipsec profile PROF-2415
+ set transform-set TS-2415
+interface Tunnel0
+ ip address 172.24.15.1 255.255.255.0
+ no ip redirects
+ no ip split-horizon eigrp 2415
+ ip nhrp authentication Edwin2024
+ ip nhrp map multicast dynamic
+ ip nhrp network-id 2415
+ tunnel source GigabitEthernet1
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile PROF-2415
+router eigrp 2415
+ network 172.24.15.0 0.0.0.255
+ no auto-summary

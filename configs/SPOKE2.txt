@@ -1,0 +1,36 @@
+enable
+configure terminal
+hostname SPOKE2
+interface GigabitEthernet1
+ ip address 10.24.15.10 255.255.255.252
+ no shutdown
+interface GigabitEthernet2
+ ip address 192.168.41.1 255.255.255.0
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 10.24.15.9
+crypto isakmp policy 10
+ encr aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+ lifetime 86400
+crypto isakmp key Edwin2024 address 10.24.15.1
+crypto ipsec transform-set TS-2415 esp-aes 256 esp-sha256-hmac
+ mode transport
+crypto ipsec profile PROF-2415
+ set transform-set TS-2415
+interface Tunnel0
+ ip address 172.24.15.3 255.255.255.0
+ no ip redirects
+ ip nhrp authentication Edwin2024
+ ip nhrp map 172.24.15.1 10.24.15.1
+ ip nhrp map multicast 10.24.15.1
+ ip nhrp network-id 2415
+ ip nhrp nhs 172.24.15.1
+ tunnel source GigabitEthernet1
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile PROF-2415
+router eigrp 2415
+ network 172.24.15.0 0.0.0.255
+ network 192.168.41.0 0.0.0.255
+ no auto-summary
